@@ -87,6 +87,8 @@
   .botones { display: flex; gap: 8px; margin-top: 10px; }
   .botones button { flex: 1; border: 0; border-radius: 12px; padding: 10px; font: 600 14px "Barlow", sans-serif; cursor: pointer; }
   .apostar { background: var(--verde); color: #062014; }
+  .botones .apostar { flex: 2; }
+  .botones .paso-uno { flex: 0 0 48px; background: var(--tarjeta-2); color: var(--verde); font-size: 20px; line-height: 1; padding: 8px 0; outline: 1px solid var(--linea); }
   .paso { background: transparent; color: var(--suave); outline: 1px solid var(--linea); }
   .partido.apostado { outline: 2px solid var(--verde); }
   .partido.pasado { opacity: .4; transform: scale(.98); }
@@ -167,7 +169,7 @@
 <div class="lateral">
   <h1>BRO contra<br><span>la casa</span></h1>
   <p>Cada día a las 12:00 busca los partidos en los que Bet365 o Bwin pagan más de lo que marca Pinnacle, la casa más afinada (los «despistes»), y te los enseña con un semáforo.</p>
-  <p>BRO apuesta 1 € de mentira en todos. Además salen los favoritos claros del día, para jugar tú. Tú eliges los tuyos, y el marcador lleva la cuenta.</p>
+  <p>BRO apuesta 1 € de mentira en todos. Además salen los favoritos claros del día, para jugar tú. Tú eliges los tuyos y cuánto apuestas, y el marcador lleva la cuenta.</p>
 </div>
 
 <div class="movil">
@@ -223,10 +225,10 @@
   <section class="pantalla oculta" id="historial">
     <div class="cabecera">
       <div class="marca">Historial</div>
-      <div class="banca">Esta semana <b id="semana">0 €</b></div>
+      <div class="banca">Tú esta semana <b id="semana">0 €</b></div>
     </div>
     <div id="lista-historial"></div>
-    <p class="nota">Dinero de mentira: BRO apuesta 1 € en cada despiste. «Tú» marca los que elegiste, y los favoritos salen aquí si los eliges.</p>
+    <p class="nota">Dinero de mentira: BRO apuesta 1 € en cada despiste. «Tú» marca los tuyos, con lo que apostaste, y los favoritos salen aquí si los eliges.</p>
   </section>
 
   <nav class="barra">
@@ -254,6 +256,9 @@
   let mias = {};
   try { mias = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { mias = {}; }
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(mias)); } catch (e) {} };
+  const borrador = {};  // lo que va subiendo con «+» antes de pulsar «Apuesto» (empieza en 1 €)
+  // Lo que apostó Alex en cada una: un número de euros ("si", de antes del 03/12, era 1 €).
+  const apostado = a => { const v = mias[a.id]; return v === "si" ? 1 : typeof v === "number" && v > 0 ? v : 0; };
 
   const ahora = new Date();
   const num = (v, d = 2) => v.toFixed(d).replace(".", ",");
@@ -284,24 +289,29 @@
 
   function bancaTuya() {
     let b = INICIAL;
-    todas.forEach(a => { if (mias[a.id] === "si") b += a.estado === "pendiente" ? -1 : ganancia(a); });
+    todas.forEach(a => { const s = apostado(a); if (s) b += a.estado === "pendiente" ? -s : s * ganancia(a); });
     return b;
   }
 
   // ---------- Hoy ----------
   function tarjeta(a, esFav) {
-    const color = esFav ? "azul" : a.ventaja >= 0.02 ? "verde" : "ambar", eleccion = mias[a.id];
-    const premio = num(a.cuota - 1);
+    const color = esFav ? "azul" : a.ventaja >= 0.02 ? "verde" : "ambar", eleccion = mias[a.id], s = apostado(a);
     const prob = a.prob || (a.justa ? 1 / a.justa : 0);
     let pie;
-    if (eleccion === "si") pie = `<div class="hecho"><span>✓ Apostado 1 € de mentira. Si acierta, +${premio} €</span><button type="button" class="deshacer" data-id="${esc(a.id)}" data-voto="">Deshacer</button></div>`;
+    if (s) pie = `<div class="hecho"><span>✓ ${s === 1 ? "Apostado" : "Apostados"} ${s} € de mentira. Si acierta, +${num(s * (a.cuota - 1))} €</span><button type="button" class="deshacer" data-id="${esc(a.id)}" data-voto="">Deshacer</button></div>`;
     else if (eleccion === "no") pie = `<div class="hecho"><span>Has pasado de este</span><button type="button" class="deshacer" data-id="${esc(a.id)}" data-voto="">Deshacer</button></div>`;
-    else pie = `<div class="botones"><button type="button" class="apostar" data-id="${esc(a.id)}" data-voto="si">Apuesto 1 €</button><button type="button" class="paso" data-id="${esc(a.id)}" data-voto="no">Paso</button></div>`;
+    else {
+      const b = borrador[a.id] || 1, id = esc(a.id);
+      pie = `<div class="botones"><button type="button" class="apostar" data-id="${id}" data-voto="apostar">Apuesto ${b} €</button>` +
+        (b > 1 ? `<button type="button" class="paso-uno" data-id="${id}" data-paso="-1" aria-label="Uno menos">−</button>` : "") +
+        `<button type="button" class="paso-uno" data-id="${id}" data-paso="1" aria-label="Uno más">+</button>` +
+        `<button type="button" class="paso" data-id="${id}" data-voto="no">Paso</button></div>`;
+    }
     const etiqueta = esFav ? `<span class="para-ti">Para ti</span>` : `<span class="bro">BRO: 1 € dentro</span>`;
     const detalle = esFav ? `${esc(a.casa)} paga ${num(a.cuota)} · sale ${Math.round(prob * 100)} de cada 100 veces`
                           : `${esc(a.casa)} paga ${num(a.cuota)} · lo justo sería ${num(a.justa)}`;
     const insignia = esFav ? `${Math.round(prob * 100)} %` : `+${num(a.ventaja * 100, 1)} %`;
-    return `<article class="partido ${eleccion === "si" ? "apostado" : eleccion === "no" ? "pasado" : ""}">
+    return `<article class="partido ${s ? "apostado" : eleccion === "no" ? "pasado" : ""}">
       <div class="arriba"><span class="luz ${color}"></span>${esc(a.liga)} · ${cuando(a.inicio)}${etiqueta}</div>
       <div class="equipos">${esc(a.local)} – ${esc(a.visitante)}</div>
       <div class="propuesta"><div class="que">${esc(a.texto)}<small>${detalle}</small></div>
@@ -335,7 +345,16 @@
   document.getElementById("hoy").addEventListener("click", e => {
     const b = e.target.closest("button[data-id]");
     if (!b) return;
-    if (b.dataset.voto) mias[b.dataset.id] = b.dataset.voto; else delete mias[b.dataset.id];
+    const id = b.dataset.id;
+    if (b.dataset.paso) {  // «+» o «−»: solo cambia lo que se va a apostar
+      borrador[id] = Math.max(1, (borrador[id] || 1) + Number(b.dataset.paso));
+      pintarHoy();
+      return;
+    }
+    const voto = b.dataset.voto;
+    if (voto === "apostar") { mias[id] = borrador[id] || 1; delete borrador[id]; }
+    else if (voto === "no") mias[id] = "no";
+    else delete mias[id];
     guardar();
     pintarTodo();
   });
@@ -413,12 +432,13 @@
       [String(pendientes.length), "En juego ahora"]
     ].map(([b, s]) => `<div class="cifra-caja"><b>${b}</b><span>${s}</span></div>`).join("");
 
-    const mias_ = todas.filter(a => mias[a.id] === "si");
+    const mias_ = todas.filter(a => apostado(a));
     const tuyas = mias_.filter(a => a.estado !== "pendiente" && a.estado !== "anulada");
-    const tuBalance = tuyas.reduce((s, a) => s + ganancia(a), 0);
+    const tuBalance = tuyas.reduce((s, a) => s + apostado(a) * ganancia(a), 0);
+    const tuTotal = mias_.reduce((s, a) => s + apostado(a), 0);
     const tusFav = mias_.filter(a => !esDespiste(a)).length, tusDesp = mias_.length - tusFav;
     document.getElementById("tu-vs").innerHTML = `<div class="fila-vs"><span>Tú contra BRO</span><b><span class="${clase(tuBalance)}">${euros(tuBalance)}</span> · <span class="${clase(balance)}">${euros(balance)}</span></b></div>
-      <small>${mias_.length ? `Has apostado ${tusDesp} despiste${tusDesp === 1 ? "" : "s"} y ${tusFav} favorito${tusFav === 1 ? "" : "s"}. ${tuyas.length} ya tienen resultado.` : "Aún no has elegido ninguna. Toca «Apuesto 1 €» en Hoy."}</small>`;
+      <small>${mias_.length ? `Has apostado ${num(tuTotal, 0)} € en ${tusDesp} despiste${tusDesp === 1 ? "" : "s"} y ${tusFav} favorito${tusFav === 1 ? "" : "s"}. ${tuyas.length} ya tienen resultado. BRO apuesta 1 € en cada despiste.` : "Aún no has elegido ninguna. Elige cuánto apuestas en Hoy."}</small>`;
 
     const act = D.actualizado ? `Actualizado ${cuando(D.actualizado)}` : "";
     document.getElementById("nota-marcador").textContent = `${act}${D.consultas ? ` · ${D.consultas} de ${D.limite} consultas gratis este mes` : ""}`;
@@ -426,24 +446,27 @@
 
   // ---------- Historial ----------
   function filaHistorial(a) {
-    const tu = (esDespiste(a) ? "" : `<span class="chip-fav">Favorito</span>`) + (mias[a.id] === "si" ? `<span class="chip-tu">Tú</span>` : "");
+    const s = apostado(a);
+    const tu = (esDespiste(a) ? "" : `<span class="chip-fav">Favorito</span>`) + (s ? `<span class="chip-tu">Tú · ${s} €</span>` : "");
+    const resultado = s ? s * ganancia(a) : ganancia(a);  // si apostó él, lo suyo; si no, lo de BRO (1 €)
     if (a.estado === "pendiente") {
       const estado = empezado(a) ? "esperando resultado" : cuando(a.inicio);
       return `<div class="fila"><div class="icono espera">·</div><div class="info">${esc(a.texto)}${tu}<small>${esc(a.local)} – ${esc(a.visitante)} · ${estado}</small></div><div class="dinero neutro">${num(a.cuota)}</div></div>`;
     }
     const icono = a.estado === "ganada" ? `<div class="icono si">✓</div>` : a.estado === "perdida" ? `<div class="icono no">✗</div>` : `<div class="icono espera">↺</div>`;
     const detalle = a.marcador ? a.marcador : (a.nota || "anulada");
-    return `<div class="fila">${icono}<div class="info">${esc(a.texto)}${tu}<small>${esc(a.local)} – ${esc(a.visitante)} · ${esc(detalle)} · ${cuando(a.inicio, false)}</small></div><div class="dinero ${clase(ganancia(a))}">${a.estado === "anulada" ? "0 €" : euros(ganancia(a))}</div></div>`;
+    return `<div class="fila">${icono}<div class="info">${esc(a.texto)}${tu}<small>${esc(a.local)} – ${esc(a.visitante)} · ${esc(detalle)} · ${cuando(a.inicio, false)}</small></div><div class="dinero ${clase(resultado)}">${a.estado === "anulada" ? "0 €" : euros(resultado)}</div></div>`;
   }
 
   function pintarHistorial() {
     const hace7 = new Date(ahora.getTime() - 7 * 864e5);
-    const semana = resueltas.filter(a => new Date(a.inicio) >= hace7).reduce((s, a) => s + ganancia(a), 0);
+    const semana = todas.filter(a => apostado(a) && a.estado !== "pendiente" && new Date(a.inicio) >= hace7)
+      .reduce((s, a) => s + apostado(a) * ganancia(a), 0);  // lo tuyo, con lo que apostaste
     const s = document.getElementById("semana");
     s.textContent = euros(semana);
     s.className = clase(semana);
     // Los despistes de BRO y los favoritos que eligió Alex.
-    const lista = todas.filter(a => esDespiste(a) || mias[a.id] === "si").sort((a, b) => a.inicio.localeCompare(b.inicio));
+    const lista = todas.filter(a => esDespiste(a) || apostado(a)).sort((a, b) => a.inicio.localeCompare(b.inicio));
     const enJuego = lista.filter(a => a.estado === "pendiente"), hechas = lista.filter(a => a.estado !== "pendiente");
     let html = "";
     if (enJuego.length) html += `<div class="titulo-seccion">Pendientes</div>` + enJuego.map(filaHistorial).join("");
