@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BRO vs casa">
+<link rel="apple-touch-icon" href="icono.png">
+<title>BRO contra la casa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1411'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo-pagina: #070b09;
+    --fondo: #0d1411;
+    --tarjeta: #151f1a;
+    --tarjeta-2: #1b2821;
+    --linea: #24342b;
+    --texto: #eaf2ec;
+    --suave: #8fa79a;
+    --verde: #3ddc97;
+    --verde-osc: #0f3b2a;
+    --ambar: #f5b942;
+    --ambar-osc: #3d2e0f;
+    --rojo: #ff6b6b;
+    --rojo-osc: #3d1717;
+    --azul: #6cb6ff;
+    --azul-osc: #142a40;
+    --gris: #5d7066;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #12261c 0%, var(--fondo-pagina) 60%);
+    color: var(--texto);
+    font-family: "Barlow", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  button { -webkit-tap-highlight-color: transparent; }
+  .lateral { max-width: 300px; margin-right: 56px; }
+  .lateral h1 { font-family: "Barlow Condensed", sans-serif; font-size: 40px; line-height: 1; letter-spacing: .5px; }
+  .lateral h1 span { color: var(--verde); }
+  .lateral p { color: var(--suave); margin-top: 14px; line-height: 1.45; font-size: 15px; }
+
+  .movil {
+    width: 390px; height: 844px; background: var(--fondo);
+    border-radius: 46px; border: 10px solid #1d2722;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #2c3a33;
+    position: relative; overflow: hidden;
+  }
+  .pantalla { position: absolute; inset: 0; overflow-y: auto; padding: 54px 18px 120px; }
+  .pantalla::-webkit-scrollbar { display: none; }
+  .oculta { display: none; }
+
+  .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .marca { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 26px; letter-spacing: .3px; }
+  .marca em { font-style: normal; color: var(--verde); }
+  .banca { background: var(--tarjeta-2); border: 1px solid var(--linea); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--suave); white-space: nowrap; }
+  .banca b { color: var(--texto); font-weight: 700; }
+  .fecha { color: var(--suave); font-size: 14px; margin: 6px 0 18px; }
+
+  .titulo-seccion { font-family: "Barlow Condensed", sans-serif; font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--suave); margin: 18px 0 10px; }
+
+  .partido { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px 14px 12px; margin-bottom: 12px; position: relative; transition: opacity .25s, transform .25s; }
+  .partido .arriba { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--suave); }
+  .partido .arriba .bro { margin-left: auto; font-size: 11px; letter-spacing: .4px; color: var(--verde); }
+  .luz { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .luz.verde { background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+  .luz.ambar { background: var(--ambar); box-shadow: 0 0 10px var(--ambar); }
+  .luz.azul { background: var(--azul); box-shadow: 0 0 10px var(--azul); }
+  .partido .arriba .para-ti { margin-left: auto; font-size: 11px; letter-spacing: .4px; color: var(--azul); }
+  .equipos { font-weight: 700; font-size: 17px; margin: 6px 0 10px; }
+  .propuesta { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--tarjeta-2); border-radius: 14px; padding: 10px 12px; }
+  .propuesta .que { font-size: 14px; }
+  .propuesta .que small { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .despiste { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 22px; padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
+  .despiste.verde { color: var(--verde); background: var(--verde-osc); }
+  .despiste.ambar { color: var(--ambar); background: var(--ambar-osc); }
+  .despiste.azul { color: var(--azul); background: var(--azul-osc); }
+  .sub-seccion { color: var(--suave); font-size: 13px; line-height: 1.4; margin: -4px 0 12px; }
+  .poco { text-align: center; color: var(--suave); font-size: 13px; padding: 14px; border: 1px dashed var(--linea); border-radius: 16px; line-height: 1.4; }
+  .botones { display: flex; gap: 8px; margin-top: 10px; }
+  .botones button { flex: 1; border: 0; border-radius: 12px; padding: 10px; font: 600 14px "Barlow", sans-serif; cursor: pointer; }
+  .apostar { background: var(--verde); color: #062014; }
+  .paso { background: transparent; color: var(--suave); outline: 1px solid var(--linea); }
+  .partido.apostado { outline: 2px solid var(--verde); }
+  .partido.pasado { opacity: .4; transform: scale(.98); }
+  .hecho { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 13px; font-weight: 600; }
+  .partido.apostado .hecho { color: var(--verde); }
+  .partido.pasado .hecho { color: var(--suave); }
+  .deshacer { background: none; border: 0; color: var(--suave); font: 500 12px "Barlow", sans-serif; text-decoration: underline; cursor: pointer; padding: 4px; }
+  .resto { text-align: center; color: var(--suave); font-size: 13px; padding: 12px; border: 1px dashed var(--linea); border-radius: 16px; }
+  .vacio { text-align: center; padding: 34px 18px; border: 1px dashed var(--linea); border-radius: 20px; }
+  .vacio .gordo { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; }
+  .vacio p { color: var(--suave); font-size: 14px; line-height: 1.45; margin-top: 8px; }
+  .nota { color: var(--gris); font-size: 12px; text-align: center; margin-top: 14px; line-height: 1.45; }
+
+  .marcador { background: linear-gradient(160deg, #183326, #121b17 70%); border: 1px solid var(--linea); border-radius: 24px; padding: 18px; margin-top: 16px; }
+  .marcador .duelo { display: flex; align-items: center; justify-content: space-between; }
+  .bando { text-align: center; flex: 1; }
+  .bando .nombre { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--suave); }
+  .bando .cifra { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 46px; line-height: 1.05; }
+  .bando.bro .cifra { color: var(--verde); }
+  .bando.casa .cifra { color: var(--rojo); }
+  .vs { font-family: "Barlow Condensed", sans-serif; color: var(--gris); font-size: 20px; }
+  .marcador .pie { text-align: center; color: var(--suave); font-size: 13px; margin-top: 6px; }
+
+  .grafica { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px 10px 8px; margin-top: 12px; }
+  .grafica h3 { font-size: 14px; font-weight: 600; padding: 0 6px; }
+  .grafica p { font-size: 12px; color: var(--suave); padding: 2px 6px 6px; line-height: 1.4; }
+  .grafica svg { width: 100%; height: auto; display: block; }
+
+  .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .cifra-caja { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; }
+  .cifra-caja b { font-family: "Barlow Condensed", sans-serif; font-size: 26px; display: block; }
+  .cifra-caja span { font-size: 12px; color: var(--suave); }
+  .aviso { margin-top: 12px; background: var(--ambar-osc); color: #f8dca0; border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.4; }
+
+  .tu-vs { margin-top: 12px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
+  .tu-vs .fila-vs { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .tu-vs b { font-family: "Barlow Condensed", sans-serif; font-size: 24px; }
+  .tu-vs small { display: block; color: var(--suave); font-size: 12px; margin-top: 4px; }
+
+  .fila { display: flex; align-items: center; gap: 12px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+  .icono { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; flex: none; }
+  .icono.si { background: var(--verde-osc); color: var(--verde); }
+  .icono.no { background: var(--rojo-osc); color: var(--rojo); }
+  .icono.espera { background: var(--tarjeta-2); color: var(--suave); }
+  .fila .info { flex: 1; font-size: 14px; min-width: 0; }
+  .fila .info small { display: block; color: var(--suave); font-size: 12px; margin-top: 2px; }
+  .chip-tu { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--verde-osc); color: var(--verde); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+  .chip-fav { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--azul-osc); color: var(--azul); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+  .fila .dinero { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 20px; white-space: nowrap; }
+  .mas { color: var(--verde); }
+  .menos { color: var(--rojo); }
+  .neutro { color: var(--suave); }
+  .banca b.mas { color: var(--verde); }
+  .banca b.menos { color: var(--rojo); }
+
+  .barra {
+    position: absolute; left: 16px; right: 16px; bottom: 18px; height: 66px;
+    border-radius: 24px; display: flex; justify-content: space-around; align-items: center;
+    background: rgba(30, 44, 37, .55); border: 1px solid rgba(255,255,255,.08);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+  .barra button { background: none; border: 0; color: var(--suave); font: 600 12px "Barlow", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 14px; border-radius: 16px; }
+  .barra button svg { width: 22px; height: 22px; }
+  .barra button.activa { color: var(--verde); background: rgba(61,220,151,.1); }
+
+  @media (max-width: 760px) {
+    body { display: block; background: var(--fondo); }
+    .lateral { display: none; }
+    .movil { width: 100%; height: 100vh; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+    .pantalla { padding: calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 110px); }
+    .barra { bottom: calc(env(safe-area-inset-bottom) + 10px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="lateral">
+  <h1>BRO contra<br><span>la casa</span></h1>
+  <p>Cada día a las 12:00 busca los partidos en los que Bet365 o Bwin pagan más de lo que marca Pinnacle, la casa más afinada (los «despistes»), y te los enseña con un semáforo.</p>
+  <p>BRO apuesta 1 € de mentira en todos. Además salen los favoritos claros del día, para jugar tú. Tú eliges los tuyos, y el marcador lleva la cuenta.</p>
+</div>
+
+<div class="movil">
+
+  <section class="pantalla" id="hoy">
+    <div class="cabecera">
+      <div class="marca">BRO <em>vs</em> la casa</div>
+      <div class="banca">Tu banca <b id="mi-banca">100,0 €</b></div>
+    </div>
+    <div class="fecha" id="fecha-hoy"></div>
+    <div class="titulo-seccion">Despistes de hoy y mañana</div>
+    <div id="lista-hoy"></div>
+    <div class="titulo-seccion">Las más probables</div>
+    <p class="sub-seccion">Favoritos claros, para jugar tú. Aciertan 3 de cada 4, pero a la larga no ganan dinero: por eso BRO no los apuesta.</p>
+    <div id="lista-fav"></div>
+    <p class="nota" id="nota-hoy"></p>
+  </section>
+
+  <section class="pantalla oculta" id="marcador">
+    <div class="cabecera">
+      <div class="marca">Marcador</div>
+      <div class="banca">Empezó con <b>100 €</b></div>
+    </div>
+    <div class="marcador">
+      <div class="duelo">
+        <div class="bando bro"><div class="nombre">BRO</div><div class="cifra" id="cifra-bro">0 €</div></div>
+        <div class="vs">VS</div>
+        <div class="bando casa"><div class="nombre">La casa</div><div class="cifra" id="cifra-casa">0 €</div></div>
+      </div>
+      <div class="pie" id="pie-marcador"></div>
+    </div>
+
+    <div class="grafica" id="caja-real">
+      <h3>Así va la banca de mentira</h3>
+      <p id="texto-real"></p>
+      <svg id="svg-real" viewBox="0 0 340 190" role="img" aria-label="Evolución de la banca de BRO"></svg>
+    </div>
+
+    <div class="cifras" id="cifras"></div>
+
+    <div class="tu-vs" id="tu-vs"></div>
+
+    <div class="grafica">
+      <h3>La prueba con el pasado</h3>
+      <p>Así habría ido con 1 € por despiste, con los partidos y las cuotas reales de 22 ligas: 4.695 apuestas de 2021 a 2026, +171 € (+3,6 %).</p>
+      <svg id="svg-pasado" viewBox="0 0 340 190" role="img" aria-label="Evolución de la banca de 100 a 179 euros"></svg>
+    </div>
+
+    <div class="aviso">Acierta menos de 1 de cada 3 apuestas y gana porque cobra más cuando acierta. Hay rachas malas largas: al principio bajó hasta 59 €, y desde la primavera de 2024 va de bajada. Cada vez hay menos despistes.</div>
+    <p class="nota" id="nota-marcador"></p>
+  </section>
+
+  <section class="pantalla oculta" id="historial">
+    <div class="cabecera">
+      <div class="marca">Historial</div>
+      <div class="banca">Esta semana <b id="semana">0 €</b></div>
+    </div>
+    <div id="lista-historial"></div>
+    <p class="nota">Dinero de mentira: BRO apuesta 1 € en cada despiste. «Tú» marca los que elegiste, y los favoritos salen aquí si los eliges.</p>
+  </section>
+
+  <nav class="barra">
+    <button type="button" class="activa" data-pantalla="hoy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoy
+    </button>
+    <button type="button" data-pantalla="marcador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Marcador
+    </button>
+    <button type="button" data-pantalla="historial">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Historial
+    </button>
+  </nav>
+</div>
+
+<script src="datos.js"></script>
+<script>
+  // Banca de la prueba con el pasado (cazar despistes, 1 € por apuesta), al final de cada mes.
+  // Regla del 03/12: cualquier ventaja (antes, desde el 2 %).
+  const SERIE = [["2021-07",97.6],["2021-08",112.3],["2021-09",87.1],["2021-10",93.1],["2021-11",103.9],["2021-12",92.6],["2022-01",80.2],["2022-02",122.3],["2022-03",132.6],["2022-04",175.2],["2022-05",172.3],["2022-07",178.1],["2022-08",195.1],["2022-09",180.1],["2022-10",184.6],["2022-11",170.8],["2022-12",156.6],["2023-01",167.7],["2023-02",173.4],["2023-03",185.5],["2023-04",189.7],["2023-05",183.2],["2023-06",187.0],["2023-08",179.1],["2023-09",215.9],["2023-10",225.7],["2023-11",225.0],["2023-12",249.3],["2024-01",252.4],["2024-02",297.1],["2024-03",334.5],["2024-04",348.6],["2024-05",336.8],["2024-06",332.8],["2024-08",324.3],["2024-09",312.9],["2024-10",302.4],["2024-11",288.7],["2024-12",264.6],["2025-01",284.0],["2025-02",285.3],["2025-03",258.9],["2025-04",286.1],["2025-05",279.0],["2025-06",277.0],["2025-08",289.6],["2025-09",290.3],["2025-10",261.3],["2025-11",263.8],["2025-12",265.5],["2026-01",271.1]];
+
+  const D = window.DATOS || { apuestas: [], revisados: 0, banca_inicial: 100, ligas: [] };
+  const INICIAL = D.banca_inicial || 100;
+  const CLAVE = "bro-casa-mias";
+  let mias = {};
+  try { mias = JSON.parse(localStorage.getItem(CLAVE) || "{}") || {}; } catch (e) { mias = {}; }
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(mias)); } catch (e) {} };
+
+  const ahora = new Date();
+  const num = (v, d = 2) => v.toFixed(d).replace(".", ",");
+  const euros = (v, signo = true) => (signo && v > 0.004 ? "+" : v < -0.004 ? "−" : "") + num(Math.abs(v)) + " €";
+  const eurosCortos = v => (v > 0.004 ? "+" : v < -0.004 ? "−" : "") + num(Math.abs(v), Math.abs(v) >= 100 ? 0 : 1).replace(",0", "") + " €";
+  const clase = v => v > 0.004 ? "mas" : v < -0.004 ? "menos" : "neutro";
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const zona = { timeZone: "Europe/Madrid" };
+  const diaDe = d => new Intl.DateTimeFormat("es-ES", { ...zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const horaDe = d => new Intl.DateTimeFormat("es-ES", { ...zona, hour: "2-digit", minute: "2-digit" }).format(d);
+  const semanaDe = d => new Intl.DateTimeFormat("es-ES", { ...zona, weekday: "long" }).format(d);
+
+  function cuando(iso, conHora = true) {
+    const d = new Date(iso), hoy = diaDe(ahora), manana = diaDe(new Date(ahora.getTime() + 864e5)), ayer = diaDe(new Date(ahora.getTime() - 864e5));
+    const dia = diaDe(d) === hoy ? "hoy" : diaDe(d) === manana ? "mañana" : diaDe(d) === ayer ? "ayer" : semanaDe(d);
+    return conHora ? `${dia} ${horaDe(d)}` : dia;
+  }
+
+  const todas = D.apuestas || [];
+  const esDespiste = a => (a.tipo || "despiste") === "despiste";
+  const apuestas = todas.filter(esDespiste);              // las de BRO: solo despistes
+  const favoritos = todas.filter(a => !esDespiste(a));    // para jugar Alex
+  const empezado = a => new Date(a.inicio) <= ahora;
+  const resueltas = apuestas.filter(a => a.estado !== "pendiente").sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const pendientes = apuestas.filter(a => a.estado === "pendiente").sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const proximas = pendientes.filter(a => !empezado(a));
+  const ganancia = a => a.ganancia || 0;
+
+  function bancaTuya() {
+    let b = INICIAL;
+    todas.forEach(a => { if (mias[a.id] === "si") b += a.estado === "pendiente" ? -1 : ganancia(a); });
+    return b;
+  }
+
+  // ---------- Hoy ----------
+  function tarjeta(a, esFav) {
+    const color = esFav ? "azul" : a.ventaja >= 0.02 ? "verde" : "ambar", eleccion = mias[a.id];
+    const premio = num(a.cuota - 1);
+    const prob = a.prob || (a.justa ? 1 / a.justa : 0);
+    let pie;
+    if (eleccion === "si") pie = `<div class="hecho"><span>✓ Apostado 1 € de mentira. Si acierta, +${premio} €</span><button type="button" class="deshacer" data-id="${esc(a.id)}" data-voto="">Deshacer</button></div>`;
+    else if (eleccion === "no") pie = `<div class="hecho"><span>Has pasado de este</span><button type="button" class="deshacer" data-id="${esc(a.id)}" data-voto="">Deshacer</button></div>`;
+    else pie = `<div class="botones"><button type="button" class="apostar" data-id="${esc(a.id)}" data-voto="si">Apuesto 1 €</button><button type="button" class="paso" data-id="${esc(a.id)}" data-voto="no">Paso</button></div>`;
+    const etiqueta = esFav ? `<span class="para-ti">Para ti</span>` : `<span class="bro">BRO: 1 € dentro</span>`;
+    const detalle = esFav ? `${esc(a.casa)} paga ${num(a.cuota)} · sale ${Math.round(prob * 100)} de cada 100 veces`
+                          : `${esc(a.casa)} paga ${num(a.cuota)} · lo justo sería ${num(a.justa)}`;
+    const insignia = esFav ? `${Math.round(prob * 100)} %` : `+${num(a.ventaja * 100, 1)} %`;
+    return `<article class="partido ${eleccion === "si" ? "apostado" : eleccion === "no" ? "pasado" : ""}">
+      <div class="arriba"><span class="luz ${color}"></span>${esc(a.liga)} · ${cuando(a.inicio)}${etiqueta}</div>
+      <div class="equipos">${esc(a.local)} – ${esc(a.visitante)}</div>
+      <div class="propuesta"><div class="que">${esc(a.texto)}<small>${detalle}</small></div>
+      <div class="despiste ${color}">${insignia}</div></div>${pie}</article>`;
+  }
+
+  function pintarHoy() {
+    document.getElementById("mi-banca").textContent = num(bancaTuya(), 1) + " €";
+    const fecha = new Intl.DateTimeFormat("es-ES", { ...zona, weekday: "long", day: "numeric", month: "long" }).format(ahora);
+    const yaDespiste = new Set(apuestas.map(a => a.id));
+    const favHoy = favoritos.filter(a => a.estado === "pendiente" && !empezado(a) && !yaDespiste.has(a.id.replace(/-f$/, "")))
+      .sort((a, b) => a.inicio.localeCompare(b.inicio));
+    const n = proximas.length, m = favHoy.length;
+    document.getElementById("fecha-hoy").textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1) +
+      ` · ${n} despiste${n === 1 ? "" : "s"} y ${m} favorito${m === 1 ? "" : "s"} de ${D.revisados || 0} partidos`;
+
+    const lista = document.getElementById("lista-hoy");
+    if (!n) {
+      lista.innerHTML = `<div class="vacio"><div class="gordo">Hoy la casa no se ha despistado</div>
+        <p>BRO ha mirado ${D.revisados || 0} partidos de ${(D.ligas || []).length} ligas para hoy y mañana, y ninguna cuota paga más de lo justo. Pasa: salen unos 10 de cada 100 partidos, y entre semana hay pocos.</p>
+        <p>Vuelve a mirar mañana a las 12:00. Si encuentra alguno, te avisa al móvil.</p></div>`;
+    } else {
+      lista.innerHTML = proximas.map(a => tarjeta(a, false)).join("");
+    }
+    document.getElementById("lista-fav").innerHTML = m ? favHoy.map(a => tarjeta(a, true)).join("")
+      : `<div class="poco">Hoy no hay favoritos claros (que paguen 1,50 o menos).</div>`;
+    const act = D.actualizado ? `Actualizado ${cuando(D.actualizado)}. ` : "";
+    document.getElementById("nota-hoy").innerHTML = `Verde: despiste claro (2 % o más). Ámbar: pequeño (menos del 2 %). Azul: favorito.<br>${act}Las cuotas cambian: si algún día apuestas de verdad, mira antes la de la casa.`;
+  }
+
+  document.getElementById("hoy").addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    if (b.dataset.voto) mias[b.dataset.id] = b.dataset.voto; else delete mias[b.dataset.id];
+    guardar();
+    pintarTodo();
+  });
+
+  // ---------- Marcador ----------
+  function linea(svg, puntos, opciones) {
+    const W = 340, H = 190, izq = 34, der = 18, arr = 12, aba = 24;
+    const ys = puntos.map(p => p[1]);
+    let yMin = opciones.yMin ?? Math.floor((Math.min(...ys, INICIAL) - 2) / 2) * 2;
+    let yMax = opciones.yMax ?? Math.ceil((Math.max(...ys, INICIAL) + 2) / 2) * 2;
+    const x0 = puntos[0][0], x1 = Math.max(puntos[puntos.length - 1][0], x0 + 1);
+    const X = x => izq + (x - x0) / (x1 - x0) * (W - izq - der);
+    const Y = v => arr + (yMax - v) / (yMax - yMin) * (H - arr - aba);
+    let html = "";
+    (opciones.marcas || [yMin, INICIAL, yMax]).forEach(v => {
+      html += `<line x1="${izq}" x2="${W - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === INICIAL ? "#5d7066" : "#24342b"}" stroke-dasharray="${v === INICIAL ? "4 4" : "0"}"/>`;
+      html += `<text x="${izq - 6}" y="${Y(v) + 4}" fill="#8fa79a" font-size="10" text-anchor="end">${num(v, 0)} €</text>`;
+    });
+    (opciones.ejeX || []).forEach(([x, t]) => {
+      html += `<text x="${X(x)}" y="${H - 6}" fill="#8fa79a" font-size="10" text-anchor="middle">${t}</text>`;
+    });
+    const trazo = puntos.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+    const area = `${X(x0)},${Y(yMin)} ${trazo} ${X(puntos[puntos.length - 1][0])},${Y(yMin)}`;
+    const id = svg.id + "-relleno";
+    html += `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3ddc97" stop-opacity=".35"/><stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></linearGradient></defs>`;
+    html += `<polygon points="${area}" fill="url(#${id})"/>`;
+    html += `<polyline points="${trazo}" fill="none" stroke="#3ddc97" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const ult = puntos[puntos.length - 1];
+    html += `<circle cx="${X(ult[0])}" cy="${Y(ult[1])}" r="4" fill="#3ddc97"/>`;
+    html += `<text x="${X(ult[0]) - 6}" y="${Y(ult[1]) - 9}" fill="#eaf2ec" font-size="11" font-weight="700" text-anchor="end">${num(ult[1], ult[1] >= 100 && Number.isInteger(ult[1]) ? 0 : 1)} €</text>`;
+    svg.innerHTML = html;
+  }
+
+  function pintarPasado() {
+    const mes = s => { const [a, m] = s.split("-").map(Number); return a * 12 + m; };
+    const puntos = [["2021-06", 100]].concat(SERIE).map(p => [mes(p[0]), p[1]]);
+    linea(document.getElementById("svg-pasado"), puntos, {
+      yMin: 50, yMax: 360, marcas: [100, 200, 300],
+      ejeX: ["2022", "2023", "2024", "2025", "2026"].map(a => [mes(a + "-01"), a])
+    });
+  }
+
+  function pintarMarcador() {
+    const balance = resueltas.reduce((s, a) => s + ganancia(a), 0);
+    document.getElementById("cifra-bro").textContent = eurosCortos(balance);
+    document.getElementById("cifra-casa").textContent = eurosCortos(-balance);
+    const desde = D.empezo ? new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(D.empezo + "T12:00:00Z")) : "";
+    const contadas = resueltas.filter(a => a.estado !== "anulada").length;
+    let pie;
+    if (!contadas) pie = pendientes.length ? `Aún sin resultados · ${pendientes.length} apuesta${pendientes.length === 1 ? "" : "s"} en juego` : `Aún no hay apuestas · empezó el ${desde}`;
+    else pie = `${balance > 0.004 ? "BRO va ganando" : balance < -0.004 ? "La casa va ganando" : "Van empatados"} · ${contadas} apuesta${contadas === 1 ? "" : "s"} desde el ${desde}`;
+    document.getElementById("pie-marcador").textContent = pie;
+
+    const caja = document.getElementById("caja-real"), svg = document.getElementById("svg-real");
+    if (resueltas.length >= 2) {
+      let b = INICIAL;
+      const puntos = [[0, INICIAL]].concat(resueltas.map((a, i) => [i + 1, (b += ganancia(a))]));
+      document.getElementById("texto-real").textContent = `1 € de mentira en cada despiste, desde el ${desde}.`;
+      linea(svg, puntos, {});
+      svg.style.display = "";
+    } else {
+      document.getElementById("texto-real").textContent = "La gráfica sale cuando haya al menos dos resultados. Hasta entonces, abajo tienes la prueba con el pasado.";
+      svg.style.display = "none";
+    }
+    caja.style.display = "";
+
+    const validas = resueltas.filter(a => a.estado !== "anulada");
+    const ganadas = validas.filter(a => a.estado === "ganada").length;
+    const cuotaMedia = validas.length ? validas.reduce((s, a) => s + a.cuota, 0) / validas.length : 0;
+    const rendimiento = validas.length ? balance / validas.length * 100 : 0;
+    document.getElementById("cifras").innerHTML = [
+      [validas.length ? `${Math.round(ganadas / validas.length * 100)} %` : "—", validas.length ? `Acierta ${ganadas} de ${validas.length}` : "Acierto"],
+      [validas.length ? num(cuotaMedia) : "—", "Cuota media"],
+      [validas.length ? `${rendimiento >= 0 ? "+" : "−"}${num(Math.abs(rendimiento), 1)} %` : "—", "Gana por euro apostado"],
+      [String(pendientes.length), "En juego ahora"]
+    ].map(([b, s]) => `<div class="cifra-caja"><b>${b}</b><span>${s}</span></div>`).join("");
+
+    const mias_ = todas.filter(a => mias[a.id] === "si");
+    const tuyas = mias_.filter(a => a.estado !== "pendiente" && a.estado !== "anulada");
+    const tuBalance = tuyas.reduce((s, a) => s + ganancia(a), 0);
+    const tusFav = mias_.filter(a => !esDespiste(a)).length, tusDesp = mias_.length - tusFav;
+    document.getElementById("tu-vs").innerHTML = `<div class="fila-vs"><span>Tú contra BRO</span><b><span class="${clase(tuBalance)}">${euros(tuBalance)}</span> · <span class="${clase(balance)}">${euros(balance)}</span></b></div>
+      <small>${mias_.length ? `Has apostado ${tusDesp} despiste${tusDesp === 1 ? "" : "s"} y ${tusFav} favorito${tusFav === 1 ? "" : "s"}. ${tuyas.length} ya tienen resultado.` : "Aún no has elegido ninguna. Toca «Apuesto 1 €» en Hoy."}</small>`;
+
+    const act = D.actualizado ? `Actualizado ${cuando(D.actualizado)}` : "";
+    document.getElementById("nota-marcador").textContent = `${act}${D.consultas ? ` · ${D.consultas} de ${D.limite} consultas gratis este mes` : ""}`;
+  }
+
+  // ---------- Historial ----------
+  function filaHistorial(a) {
+    const tu = (esDespiste(a) ? "" : `<span class="chip-fav">Favorito</span>`) + (mias[a.id] === "si" ? `<span class="chip-tu">Tú</span>` : "");
+    if (a.estado === "pendiente") {
+      const estado = empezado(a) ? "esperando resultado" : cuando(a.inicio);
+      return `<div class="fila"><div class="icono espera">·</div><div class="info">${esc(a.texto)}${tu}<small>${esc(a.local)} – ${esc(a.visitante)} · ${estado}</small></div><div class="dinero neutro">${num(a.cuota)}</div></div>`;
+    }
+    const icono = a.estado === "ganada" ? `<div class="icono si">✓</div>` : a.estado === "perdida" ? `<div class="icono no">✗</div>` : `<div class="icono espera">↺</div>`;
+    const detalle = a.marcador ? a.marcador : (a.nota || "anulada");
+    return `<div class="fila">${icono}<div class="info">${esc(a.texto)}${tu}<small>${esc(a.local)} – ${esc(a.visitante)} · ${esc(detalle)} · ${cuando(a.inicio, false)}</small></div><div class="dinero ${clase(ganancia(a))}">${a.estado === "anulada" ? "0 €" : euros(ganancia(a))}</div></div>`;
+  }
+
+  function pintarHistorial() {
+    const hace7 = new Date(ahora.getTime() - 7 * 864e5);
+    const semana = resueltas.filter(a => new Date(a.inicio) >= hace7).reduce((s, a) => s + ganancia(a), 0);
+    const s = document.getElementById("semana");
+    s.textContent = euros(semana);
+    s.className = clase(semana);
+    // Los despistes de BRO y los favoritos que eligió Alex.
+    const lista = todas.filter(a => esDespiste(a) || mias[a.id] === "si").sort((a, b) => a.inicio.localeCompare(b.inicio));
+    const enJuego = lista.filter(a => a.estado === "pendiente"), hechas = lista.filter(a => a.estado !== "pendiente");
+    let html = "";
+    if (enJuego.length) html += `<div class="titulo-seccion">Pendientes</div>` + enJuego.map(filaHistorial).join("");
+    if (hechas.length) html += `<div class="titulo-seccion">Resueltas</div>` + hechas.slice().reverse().map(filaHistorial).join("");
+    if (!html) html = `<div class="titulo-seccion">Pendientes</div><div class="vacio"><div class="gordo">Aún no hay apuestas</div><p>Cuando BRO encuentre el primer despiste, aparecerá aquí con su resultado.</p></div>`;
+    document.getElementById("lista-historial").innerHTML = html;
+  }
+
+  function pintarTodo() { pintarHoy(); pintarMarcador(); pintarHistorial(); }
+
+  document.querySelectorAll(".barra button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".barra button").forEach(o => o.classList.toggle("activa", o === b));
+    document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("oculta", p.id !== b.dataset.pantalla));
+    try { history.replaceState(null, "", "#" + b.dataset.pantalla); } catch (e) {}
+  }));
+
+  pintarPasado();
+  pintarTodo();
+  const inicial = document.querySelector(`.barra button[data-pantalla="${location.hash.slice(1)}"]`);
+  if (inicial) inicial.click();
+</script>
+</body>
+</html>
