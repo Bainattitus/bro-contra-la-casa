@@ -154,6 +154,35 @@
   .barra button { background: none; border: 0; color: var(--suave); font: 600 12px "Barlow", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 14px; border-radius: 16px; }
   .barra button svg { width: 22px; height: 22px; }
   .barra button.activa { color: var(--verde); background: rgba(61,220,151,.1); }
+  .barra button { padding: 6px 9px; }
+
+  .resumen-cal { display: flex; gap: 8px; margin-top: 16px; }
+  .resumen-cal div { flex: 1; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 10px 12px; }
+  .resumen-cal b { font-family: "Barlow Condensed", sans-serif; font-size: 22px; display: block; }
+  .resumen-cal span { font-size: 11px; color: var(--suave); line-height: 1.3; display: block; }
+  .mes { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 20px; padding: 12px 10px 12px; margin-top: 12px; }
+  .mes-cab { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 10px; }
+  .mes-cab b { font-family: "Barlow Condensed", sans-serif; font-size: 21px; }
+  .mes-cab button { background: var(--tarjeta-2); border: 1px solid var(--linea); color: var(--texto); width: 36px; height: 36px; border-radius: 11px; font-size: 20px; line-height: 1; cursor: pointer; }
+  .rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .rejilla .sem { text-align: center; font-size: 11px; color: var(--gris); font-weight: 600; padding-bottom: 2px; }
+  .dia { background: none; border: 0; border-radius: 12px; min-height: 52px; padding: 6px 0 5px; color: var(--texto); font: 600 14px "Barlow", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+  .dia.fuera { visibility: hidden; }
+  .dia.ya-paso { color: var(--gris); }
+  .dia.con { background: var(--tarjeta-2); color: var(--texto); }
+  .dia.es-hoy { box-shadow: inset 0 0 0 1px var(--verde); }
+  .dia.elegido { background: var(--verde-osc); box-shadow: inset 0 0 0 2px var(--verde); }
+  .puntos { display: flex; gap: 3px; height: 6px; }
+  .punto { width: 6px; height: 6px; border-radius: 50%; background: var(--gris); display: inline-block; }
+  .punto.espera { background: var(--ambar); }
+  .punto.si { background: var(--verde); }
+  .punto.no { background: var(--rojo); }
+  .dia small { font-size: 10px; color: var(--suave); line-height: 1; min-height: 10px; }
+  .leyenda { display: flex; gap: 14px; justify-content: center; font-size: 11px; color: var(--suave); margin-top: 10px; }
+  .leyenda .punto { margin-right: 5px; vertical-align: 0; }
+  .importe-cal { text-align: right; white-space: nowrap; }
+  .importe-cal b { font-family: "Barlow Condensed", sans-serif; font-size: 20px; display: block; }
+  .importe-cal small { font-size: 11px; color: var(--suave); }
 
   @media (max-width: 760px) {
     body { display: block; background: var(--fondo); }
@@ -186,6 +215,26 @@
     <p class="sub-seccion">Favoritos claros, para jugar tú. Aciertan 3 de cada 4, pero a la larga no ganan dinero: por eso BRO no los apuesta.</p>
     <div id="lista-fav"></div>
     <p class="nota" id="nota-hoy"></p>
+  </section>
+
+  <section class="pantalla oculta" id="calendario">
+    <div class="cabecera">
+      <div class="marca">Calendario</div>
+      <div class="banca">En juego <b id="en-juego">0 €</b></div>
+    </div>
+    <div class="resumen-cal" id="resumen-cal"></div>
+    <div class="mes">
+      <div class="mes-cab">
+        <button type="button" id="mes-antes" aria-label="Mes anterior">‹</button>
+        <b id="mes-nombre"></b>
+        <button type="button" id="mes-despues" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="rejilla" id="rejilla"></div>
+      <div class="leyenda"><span><i class="punto espera"></i>En juego</span><span><i class="punto si"></i>Acertada</span><span><i class="punto no"></i>Fallada</span></div>
+    </div>
+    <div class="titulo-seccion" id="dia-titulo"></div>
+    <div id="dia-lista"></div>
+    <p class="nota">Solo salen tus apuestas. Toca un día para ver qué tienes.</p>
   </section>
 
   <section class="pantalla oculta" id="marcador">
@@ -234,6 +283,9 @@
   <nav class="barra">
     <button type="button" class="activa" data-pantalla="hoy">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoy
+    </button>
+    <button type="button" data-pantalla="calendario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario
     </button>
     <button type="button" data-pantalla="marcador">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg>Marcador
@@ -475,7 +527,92 @@
     document.getElementById("lista-historial").innerHTML = html;
   }
 
-  function pintarTodo() { pintarHoy(); pintarMarcador(); pintarHistorial(); }
+  // ---------- Calendario: tus apuestas, día a día ----------
+  const claveDia = d => new Intl.DateTimeFormat("en-CA", { ...zona, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const hoyClave = claveDia(ahora);
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  let mesVisto = hoyClave.slice(0, 7), diaElegido = null;
+
+  function porDiaMias() {
+    const dias = {};
+    todas.filter(a => apostado(a)).forEach(a => {
+      const k = claveDia(new Date(a.inicio));
+      (dias[k] = dias[k] || []).push(a);
+    });
+    Object.values(dias).forEach(l => l.sort((a, b) => a.inicio.localeCompare(b.inicio)));
+    return dias;
+  }
+
+  const clasePunto = a => a.estado === "pendiente" ? "espera" : a.estado === "ganada" ? "si" : a.estado === "perdida" ? "no" : "";
+
+  function filaCalendario(a) {
+    const s = apostado(a);
+    const icono = a.estado === "ganada" ? `<div class="icono si">✓</div>` : a.estado === "perdida" ? `<div class="icono no">✗</div>`
+      : a.estado === "anulada" ? `<div class="icono espera">↺</div>` : `<div class="icono espera">·</div>`;
+    const fav = esDespiste(a) ? "" : `<span class="chip-fav">Favorito</span>`;
+    const detalle = `${horaDe(new Date(a.inicio))} · ${esc(a.local)} – ${esc(a.visitante)}${a.marcador ? " · " + esc(a.marcador) : ""} · cuota ${num(a.cuota)}`;
+    let derecha;
+    if (a.estado === "pendiente") derecha = `<b>${s} €</b><small>${empezado(a) ? "jugándose" : `gana +${num(s * (a.cuota - 1))} €`}</small>`;
+    else if (a.estado === "anulada") derecha = `<b class="neutro">0 €</b><small>${esc(a.nota || "anulada")}</small>`;
+    else derecha = `<b class="${clase(s * ganancia(a))}">${euros(s * ganancia(a))}</b><small>apostaste ${s} €</small>`;
+    return `<div class="fila">${icono}<div class="info">${esc(a.texto)}${fav}<small>${detalle}</small></div><div class="importe-cal">${derecha}</div></div>`;
+  }
+
+  function pintarCalendario() {
+    const dias = porDiaMias();
+    const mias_ = Object.values(dias).flat();
+    const enJuego = mias_.filter(a => a.estado === "pendiente");
+    const dentro = enJuego.reduce((s, a) => s + apostado(a), 0);
+    const posible = enJuego.reduce((s, a) => s + apostado(a) * (a.cuota - 1), 0);
+    const llevas = mias_.filter(a => a.estado !== "pendiente").reduce((s, a) => s + apostado(a) * ganancia(a), 0);
+    document.getElementById("en-juego").textContent = `${num(dentro, 0)} €`;
+    document.getElementById("resumen-cal").innerHTML =
+      `<div><b>${enJuego.length}</b><span>apuesta${enJuego.length === 1 ? "" : "s"} en juego</span></div>` +
+      `<div><b class="mas">+${num(posible, 0)} €</b><span>si aciertan todas</span></div>` +
+      `<div><b class="${clase(llevas)}">${eurosCortos(llevas)}</b><span>lo que llevas</span></div>`;
+
+    if (!diaElegido) {  // al abrir: hoy si tienes algo; si no, el próximo día con apuestas
+      const futuros = Object.keys(dias).filter(k => k >= hoyClave).sort();
+      diaElegido = dias[hoyClave] ? hoyClave : (futuros[0] || hoyClave);
+      mesVisto = diaElegido.slice(0, 7);
+    }
+    const [y, m] = mesVisto.split("-").map(Number);
+    const hueco = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+    const diasMes = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    let html = ["L", "M", "X", "J", "V", "S", "D"].map(d => `<div class="sem">${d}</div>`).join("");
+    html += `<div class="dia fuera"></div>`.repeat(hueco);
+    for (let d = 1; d <= diasMes; d++) {
+      const k = `${mesVisto}-${String(d).padStart(2, "0")}`, lista = dias[k] || [];
+      const clases = ["dia", lista.length ? "con" : "", k < hoyClave ? "ya-paso" : "", k === hoyClave ? "es-hoy" : "", k === diaElegido ? "elegido" : ""].filter(Boolean).join(" ");
+      const puntos = lista.slice(0, 4).map(a => `<i class="punto ${clasePunto(a)}"></i>`).join("");
+      const suma = lista.reduce((s, a) => s + apostado(a), 0);
+      html += `<button type="button" class="${clases}" data-dia="${k}">${d}<span class="puntos">${puntos}</span><small>${suma ? `${num(suma, 0)} €` : ""}</small></button>`;
+    }
+    document.getElementById("rejilla").innerHTML = html;
+    document.getElementById("mes-nombre").textContent = `${MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1)} ${y}`;
+
+    const [ey, em, ed] = diaElegido.split("-").map(Number);
+    const nombre = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(ey, em - 1, ed, 12)));
+    document.getElementById("dia-titulo").textContent = (diaElegido === hoyClave ? "Hoy, " : "") + nombre;
+    const delDia = dias[diaElegido] || [];
+    document.getElementById("dia-lista").innerHTML = delDia.length ? delDia.map(filaCalendario).join("")
+      : `<div class="poco">${mias_.length ? "Este día no tienes nada apostado." : "Aún no has apostado nada. Elige en «Hoy» y aparecerá aquí."}</div>`;
+  }
+
+  document.getElementById("rejilla").addEventListener("click", e => {
+    const b = e.target.closest("button[data-dia]");
+    if (!b) return;
+    diaElegido = b.dataset.dia;
+    pintarCalendario();
+  });
+  [["mes-antes", -1], ["mes-despues", 1]].forEach(([id, paso]) => document.getElementById(id).addEventListener("click", () => {
+    const [y, m] = mesVisto.split("-").map(Number);
+    const nuevo = new Date(Date.UTC(y, m - 1 + paso, 1));
+    mesVisto = `${nuevo.getUTCFullYear()}-${String(nuevo.getUTCMonth() + 1).padStart(2, "0")}`;
+    pintarCalendario();
+  }));
+
+  function pintarTodo() { pintarHoy(); pintarCalendario(); pintarMarcador(); pintarHistorial(); }
 
   document.querySelectorAll(".barra button").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll(".barra button").forEach(o => o.classList.toggle("activa", o === b));
